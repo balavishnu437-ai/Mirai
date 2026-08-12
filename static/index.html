@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIRAI AI GUARDIAN | Tamil Nadu Smart Public Safety & Medical Emergency Command Center</title>
+    
+    <!-- Meta SEO -->
+    <meta name="description" content="AI-Powered Road Accident Prevention, Crime Detection, and Automated Ambulance & Police Emergency Dispatch Grid for Tamil Nadu.">
+    
+    <!-- Google Fonts & Leaflet CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <!-- Tactical Design System CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- =====================================================================
+         TACTICAL TOP NAVIGATION BAR
+         ===================================================================== -->
+    <header class="top-nav">
+        <div class="brand-section">
+            <div class="brand-badge">🛡️</div>
+            <div>
+                <h1 class="brand-title">MIRAI <span>AI GUARDIAN</span></h1>
+                <div class="brand-subtitle">TAMIL NADU EMERGENCY DUAL-DISPATCH COMMAND GRID • YOLO11 DUAL-AI ENGINE</div>
+            </div>
+        </div>
+
+        <div class="metrics-strip">
+            <div class="metric-pill">
+                <span id="ws-status-dot" class="status-dot"></span>
+                <span class="metric-label">GRID:</span>
+                <span id="ws-status-text" class="metric-val">ONLINE</span>
+            </div>
+
+            <div class="metric-pill">
+                <span class="metric-label">CCTV NODES:</span>
+                <span id="stat-total-cams" class="metric-val">10</span>
+            </div>
+
+            <div class="metric-pill">
+                <span class="metric-label">AMBULANCES:</span>
+                <span id="stat-ambulances" class="metric-val" style="color: #ffb703;">5 READY</span>
+            </div>
+
+            <div class="metric-pill">
+                <span class="metric-label">POLICE PCR:</span>
+                <span id="stat-active-patrols" class="metric-val" style="color: var(--accent-cyan);">8 READY</span>
+            </div>
+
+            <div class="metric-pill">
+                <span class="metric-label">STATUS:</span>
+                <span id="stat-active-threats" class="metric-val" style="color: var(--accent-emerald);">0 NORMAL</span>
+            </div>
+
+            <div class="metric-pill">
+                <span class="metric-label">TIME:</span>
+                <span id="hud-clock" class="metric-val">--:--:-- IST</span>
+            </div>
+        </div>
+
+        <div class="nav-actions">
+            <input type="file" id="video-file-input" accept="video/mp4,video/avi,video/mov,video/mkv" style="display: none;" onchange="handleVideoUpload(event)">
+            <button onclick="document.getElementById('video-file-input').click()" class="btn-tactical" style="background: rgba(0, 242, 254, 0.15); border-color: var(--accent-cyan);">
+                📁 UPLOAD TEST VIDEO
+            </button>
+            <button id="btn-sound-toggle" class="btn-tactical active">
+                🔊 ALARMS ON
+            </button>
+            <button onclick="openFIRModal()" class="btn-tactical">
+                📄 POLICE & TRAUMA DOSSIER
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         APP MAIN WORKSPACE
+         ===================================================================== -->
+    <main class="app-container">
+
+        <!-- ================= LEFT COLUMN: VIDEO & MAP ================= -->
+        <section class="main-column">
+            
+            <!-- SURVEILLANCE VIDEO MATRIX CARD -->
+            <div class="tactical-card camera-viewport-card">
+                <div class="viewport-header">
+                    <div class="card-title">
+                        <span class="icon">🎥</span>
+                        <span>LIVE CCTV & WEBCAM SURVEILLANCE FEED</span>
+                    </div>
+                    <div style="font-family: var(--font-mono); font-size: 12px; color: var(--accent-cyan);">
+                        <span id="hud-cam-name">Live Operator AI Camera Feed (Webcam)</span>
+                    </div>
+                </div>
+
+                <!-- CAMERA SELECTOR TABS -->
+                <div id="camera-tabs-container" class="camera-selector-tabs">
+                    <!-- Injected dynamically via app.js -->
+                </div>
+
+                <!-- VIDEO VIEWPORT -->
+                <div class="video-container">
+                    <img id="main-video-stream" class="video-stream" src="/camera/live?camera_id=LIVE_LOCAL" alt="AI Surveillance Feed">
+                    
+                    <div class="video-overlay-hud">
+                        <div class="hud-top">
+                            <div class="hud-tag">
+                                <span style="color: var(--accent-emerald);">● YOLO11 DUAL-AI ENGINE ACTIVE</span>
+                                <div id="hud-cam-loc" style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">
+                                    Chennai Central | Lat: 13.0827, Lon: 80.2707
+                                </div>
+                            </div>
+
+                            <div class="hud-tag" style="border-left-color: var(--accent-blue);">
+                                <span>MODELS: YOLO11n (Objects/ANPR) + YOLO11n-Pose</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SIMULATION & TEST TRIGGER BAR -->
+                <div class="sim-controls-bar">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">
+                            ⚡ DEMO / TEST EMERGENCY TRIGGERS:
+                        </span>
+                        <div class="sim-btn-group">
+                            <button onclick="triggerSimulation('ROAD_ACCIDENT')" class="btn-sim" style="border-color: #ff3355; color: #ff3355;">
+                                🚗 Road Accident / Crash
+                            </button>
+                            <button onclick="triggerSimulation('FALL_COLLAPSE')" class="btn-sim fall">
+                                🚑 Collapse / CPR Needed
+                            </button>
+                            <button onclick="triggerSimulation('ASSAULT_STRIKE')" class="btn-sim assault">
+                                🥊 Assault / Violence
+                            </button>
+                            <button onclick="triggerSimulation('KIDNAP_DRAGGING')" class="btn-sim kidnap">
+                                🚨 Kidnap / Abduction
+                            </button>
+                            <button onclick="triggerSimulation('DISTRESS_SOS')" class="btn-sim sos">
+                                🙋 Distress SOS Signal
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="font-size: 11px; font-family: var(--font-mono); color: var(--accent-cyan);">
+                        [Show video on mobile screen in front of webcam or click triggers]
+                    </div>
+                </div>
+            </div>
+
+            <!-- INTERACTIVE TAMIL NADU EMERGENCY MAP -->
+            <div class="tactical-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="icon">🗺️</span>
+                        <span>TAMIL NADU EMERGENCY GEOLOCATION MATRIX</span>
+                    </div>
+                    <div style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">
+                        [GREEN = CCTV | BLUE = POLICE PCR | YELLOW = 108 AMBULANCE | RED = ACTIVE INCIDENT]
+                    </div>
+                </div>
+
+                <div class="map-container">
+                    <div id="tn-map"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ================= RIGHT COLUMN: DUAL EMERGENCY DISPATCH ================= -->
+        <aside class="side-column">
+            
+            <!-- ACTIVE EMERGENCY ALERT & DISPATCH CARD -->
+            <div class="tactical-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="icon">🚨</span>
+                        <span>RAPID EMERGENCY DISPATCH CONSOLE</span>
+                    </div>
+                </div>
+
+                <!-- DYNAMIC ALERT BOX -->
+                <div id="active-alert-box" class="alert-box standby">
+                    <div class="alert-header">
+                        <span id="alert-badge-type" class="badge-threat standby">SAFE MONITORING</span>
+                        <span id="alert-time" style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">
+                            --:--:--
+                        </span>
+                    </div>
+
+                    <div id="alert-desc-text" class="alert-desc">
+                        All CCTV Nodes operating in Normal State. No active accidents or threats detected.
+                    </div>
+
+                    <div class="alert-meta-grid">
+                        <div class="alert-meta-item">
+                            LOCATION: <span id="alert-cam-id">GRID SCAN</span>
+                        </div>
+                        <div class="alert-meta-item">
+                            SEVERITY: <span id="alert-severity">STANDBY</span>
+                        </div>
+                    </div>
+
+                    <!-- EVIDENCE PREVIEW -->
+                    <img id="alert-evidence-img" src="" alt="Incident Evidence" style="
+                        width: 100%; border-radius: var(--radius-sm); margin-bottom: 12px;
+                        border: 1px solid rgba(255, 51, 85, 0.4); display: none;
+                    ">
+
+                    <!-- 0. INVOLVED VEHICLE & LICENSE PLATE CARD (ANPR) -->
+                    <div id="card-vehicle-plate" class="police-assignment-card" style="border-left: 3px solid #00f2fe; display: none;">
+                        <div class="police-header" style="color: #00f2fe;">
+                            <span>🏷️ ANPR VEHICLE & LICENSE PLATE OCR</span>
+                            <span style="font-size: 10px; color: var(--accent-emerald);">AI MATCHED</span>
+                        </div>
+                        <div id="alert-vehicle-plate-num" style="font-size: 14px; font-weight: 700; font-family: var(--font-mono); color: #00f2fe;">
+                            TN-01-BK-4921
+                        </div>
+                        <div id="alert-vehicle-type-desc" style="font-size: 11px; font-family: var(--font-mono); color: var(--text-secondary); margin-top: 2px;">
+                            Vehicle Type: MOTORCYCLE • Impact Area: Front Bumper
+                        </div>
+                    </div>
+
+                    <!-- 1. MEDICAL DISPATCH CARD (AMBULANCE + HOSPITAL + AED) -->
+                    <div id="card-medical-dispatch" class="police-assignment-card" style="border-left: 3px solid #ffb703; display: none;">
+                        <div class="police-header" style="color: #ffb703;">
+                            <span>🚑 108 EMERGENCY AMBULANCE DISPATCHED</span>
+                            <span style="font-size: 10px; color: var(--accent-emerald);">AUTOMATED GPS ROUTE</span>
+                        </div>
+                        <div id="alert-amb-unit" style="font-size: 13px; font-weight: 700; color: #fff;">
+                            TN-01-AMB-108 (ACLS Cardiac Unit)
+                        </div>
+                        <div id="alert-amb-driver" style="font-size: 11px; font-family: var(--font-mono); color: var(--text-secondary); margin-top: 2px;">
+                            Driver: M. Selvakumar • Phone: +91-98765-10801
+                        </div>
+                        <div id="alert-hospital-res" style="font-size: 11px; color: var(--accent-cyan); margin-top: 4px;">
+                            🏥 Reserved: Rajiv Gandhi Govt General Hospital (ICU Bed Confirmed)
+                        </div>
+                        <div id="alert-aed-info" style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">
+                            ⚡ Nearest AED: Platform 1 Emergency Kiosk (0.2 km away)
+                        </div>
+                    </div>
+
+                    <!-- 2. POLICE DISPATCH CARD -->
+                    <div id="card-police-dispatch" class="police-assignment-card" style="border-left: 3px solid var(--accent-cyan);">
+                        <div class="police-header">
+                            <span>🚓 POLICE FLYING SQUAD (PCR)</span>
+                            <span style="font-size: 10px; color: var(--accent-emerald);">GPS ASSIGNED</span>
+                        </div>
+                        <div id="alert-police-unit" style="font-size: 13px; font-weight: 700; color: #fff;">
+                            Chennai Police PCR Patrol Alpha (Central)
+                        </div>
+                        <div id="alert-police-phone" style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); margin-top: 2px;">
+                            +91-44-23452300 • Officer: Insp. R. Sundaram
+                        </div>
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="dispatch-actions">
+                        <a id="btn-nav-route" href="#" target="_blank" class="btn-route" style="display: none;">
+                            🗺️ Open Live Emergency Navigation Route (Google Maps)
+                        </a>
+                        <button onclick="resolveCurrentThreat()" class="btn-resolve">
+                            🔒 Mark Incident Resolved / Release Responders
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INCIDENT AUDIT & LOG FEED -->
+            <div class="tactical-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="icon">📋</span>
+                        <span>REAL-TIME AUDIT & DISPATCH LOG</span>
+                    </div>
+                </div>
+
+                <div id="incident-feed-list" class="feed-list">
+                    <div class="feed-item">
+                        <div class="feed-top">
+                            <span>SYSTEM ONLINE</span>
+                            <span>JUST NOW</span>
+                        </div>
+                        <div class="feed-content">Mirai Dual AI Engine active: Monitoring Accidents, CPR, and Public Safety.</div>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <!-- =====================================================================
+         FIRST INFORMATION REPORT (FIR) & TRAUMA DOSSIER MODAL
+         ===================================================================== -->
+    <div id="fir-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <div id="fir-report-content">
+                <!-- Dynamic Content injected via openFIRModal() -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet Map JS & App Engine -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="/static/app.js"></script>
+
+</body>
+</html>

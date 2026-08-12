@@ -1,0 +1,62 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Model weights (too large for GitHub — download via ultralytics)
+*.pt
+*.onnx
+*.engine
+
+# EasyOCR model cache
+~/.EasyOCR/
+
+# Generated videos
+*.mp4
+*.avi
+*.mov
+*.mkv
+output_*.mp4
+test_real_accident.mp4
+accident_demo.mp4
+crime_assault_demo.mp4
+
+# Uploaded files
+uploads/
+
+# Logs & temp
+*.log
+*.tmp
+
+# MongoDB local data
+data/
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Node (if any frontend build tools)
+node_modules/
+dist/
+build/
+
+# TTS audio cache
+*.mp3
+speech_cache/
