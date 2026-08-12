@@ -128,13 +128,7 @@ Web Command Dashboard (Live Map + FIR Dossier)
 
 ---
 
-## 📜 License
-
-MIT License — Free to use for academic and research purposes.
-
----
-
 ## 👨‍💻 Author
 
-**Vishnu Bala** — Final Year Computer Science Project
+**BALA VISHNU R** — Computer Science Project
 Tamil Nadu, India 🇮🇳
